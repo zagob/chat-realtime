@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# chat-realtime
 
-## Getting Started
+Private chat rooms for two people that delete themselves after 10 minutes. No sign-up: create a room, share the link and talk.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Rooms limited to two people
+- Messages delivered in real time
+- Countdown to the room's expiry, visible to both people
+- "Destroy now" button that deletes the messages and sends everyone out
+- Random anonymous username, kept in the browser
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How it works
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Expiry:** each room is a Redis key with a 10-minute time to live. Messages expire together with the room.
+- **Access:** on entering a room, `src/proxy.ts` gives the visitor a token in an HTTP-only cookie. Once two tokens are registered, new visitors are turned away. The API checks the token on every message request.
+- **Real time:** new messages and room deletion are sent through Upstash Realtime.
+- **Types:** the API is written in Elysia inside a Next.js route, and Eden gives the client its types from end to end.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Messages are not end-to-end encrypted. They are stored as text in Redis until the room expires.
 
-## Learn More
+## Built with
 
-To learn more about Next.js, take a look at the following resources:
+Next.js 16, React 19, TypeScript, Elysia, Eden, Upstash Redis, Upstash Realtime, TanStack Query, Zod and Tailwind CSS 4.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Running locally
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+You need Node.js and an [Upstash Redis](https://upstash.com) database.
 
-## Deploy on Vercel
+1. Clone the project and install the dependencies:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   git clone https://github.com/zagob/chat-realtime.git
+   cd chat-realtime
+   npm install
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. Create a `.env` file with the values from the Upstash console:
+
+   ```env
+   UPSTASH_REDIS_REST_URL=""
+   UPSTASH_REDIS_REST_TOKEN=""
+   ```
+
+3. Run the app:
+
+   ```bash
+   npm run dev
+   ```
+
+Open http://localhost:3000.
+
+The API client in `src/lib/client.ts` points to `localhost:3000`. Change it to your domain before deploying.
