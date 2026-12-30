@@ -49,5 +49,3 @@ You need Node.js and an [Upstash Redis](https://upstash.com) database.
    ```
 
 Open http://localhost:3000.
-
-The API client in `src/lib/client.ts` points to `localhost:3000`. Change it to your domain before deploying.
